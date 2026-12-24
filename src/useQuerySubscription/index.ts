@@ -3,6 +3,7 @@
 import {
   type ChannelErrorData,
   type ConnectionStatus,
+  type DistributiveOmit,
   type Options,
   type UnsubscribeFn,
   subscribeToQuery,
@@ -10,10 +11,11 @@ import {
 import { useState } from 'react';
 import { useDeepCompareEffectNoCheck as useDeepCompareEffect } from 'use-deep-compare-effect';
 
-export type SubscribeToQueryOptions<QueryResult, QueryVariables> = Omit<
-  Options<QueryResult, QueryVariables>,
-  'onStatusChange' | 'onUpdate' | 'onChannelError'
->;
+export type SubscribeToQueryOptions<QueryResult, QueryVariables> =
+  DistributiveOmit<
+    Options<QueryResult, QueryVariables>,
+    'onStatusChange' | 'onUpdate' | 'onChannelError'
+  >;
 
 export type EnabledQueryListenerOptions<QueryResult, QueryVariables> = {
   /** Whether the subscription has to be performed or not */
@@ -32,6 +34,22 @@ export type DisabledQueryListenerOptions<QueryResult, QueryVariables> = {
 export type QueryListenerOptions<QueryResult, QueryVariables> =
   | EnabledQueryListenerOptions<QueryResult, QueryVariables>
   | DisabledQueryListenerOptions<QueryResult, QueryVariables>;
+
+/**
+ * Makes the error that the hook returns when `subscribeToQuery` rejects, for
+ * example when the options have no `token` and no `projectId`, or when the
+ * server refuses the registration request with a 4xx status.
+ */
+function subscriptionNotStartedError(error: unknown): ChannelErrorData {
+  return {
+    code: 'SUBSCRIPTION_NOT_STARTED',
+    message: error instanceof Error ? error.message : String(error),
+    fatal: true,
+    ...(error && typeof error === 'object' && 'response' in error
+      ? { response: error.response }
+      : {}),
+  };
+}
 
 export function useQuerySubscription<
   // biome-ignore lint/suspicious/noExplicitAny: <explanation>
@@ -61,28 +79,43 @@ export function useQuerySubscription<
       };
     }
 
-    let unsubscribe: UnsubscribeFn | null;
+    let unsubscribe: UnsubscribeFn | null = null;
+    let active = true;
 
     async function subscribe() {
-      unsubscribe = await subscribeToQuery<QueryResult, QueryVariables>({
-        ...subscribeToQueryOptions,
-        onStatusChange: (status) => {
-          setStatus(status);
-        },
-        onUpdate: (updateData) => {
-          setError(null);
-          setData(updateData.response.data);
-        },
-        onChannelError: (errorData) => {
-          setData(null);
-          setError(errorData);
-        },
-      });
+      try {
+        unsubscribe = await subscribeToQuery<QueryResult, QueryVariables>({
+          ...subscribeToQueryOptions,
+          onStatusChange: (status) => {
+            setStatus(status);
+          },
+          onUpdate: (updateData) => {
+            setError(null);
+            setData(updateData.response.data);
+          },
+          onChannelError: (errorData) => {
+            setData(null);
+            setError(errorData);
+          },
+        });
+      } catch (e) {
+        // The subscription did not start. Ignore the error if the effect
+        // stopped, because a different subscription can own the state.
+        if (!active) {
+          return;
+        }
+
+        setData(null);
+        setError(subscriptionNotStartedError(e));
+        setStatus('closed');
+      }
     }
 
     subscribe();
 
     return () => {
+      active = false;
+
       if (unsubscribe) {
         unsubscribe();
       }

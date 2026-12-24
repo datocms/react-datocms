@@ -18,6 +18,7 @@ Live updates are great both to get instant previews of your content while editin
 - [Connection status](#connection-status)
 - [Error object](#error-object)
 - [Example](#example)
+- [Reading a public project without a token](#reading-a-public-project-without-a-token)
 - [The `fetcher` option](#the-fetcher-option)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
@@ -46,7 +47,8 @@ const {
 | ------------------ | ------------------------------------------------------------------------------------------ | ------------------ | ------------------------------------------------------------------------------------------------ | ------------------------------------ |
 | enabled            | boolean                                                                                    | :x:                | Whether the subscription has to be performed or not                                              | true                                 |
 | query              | string \| [`TypedDocumentNode`](https://github.com/dotansimha/graphql-typed-document-node) | :white_check_mark: | The GraphQL query to subscribe                                                                   |                                      |
-| token              | string                                                                                     | :white_check_mark: | DatoCMS API token to use                                                                         |                                      |
+| token              | string                                                                                     | :white_check_mark: | DatoCMS API token to use                                                                     |                                      |
+| projectId          | string                                                                                     | :x:                | ID of a public project, to read it without a `token` (see [below](#reading-a-public-project-without-a-token)) |                                      |
 | variables          | Object                                                                                     | :x:                | GraphQL variables for the query                                                                  |                                      |
 | includeDrafts      | boolean                                                                                    | :x:                | If true, draft records will be returned                                                          |                                      |
 | excludeInvalid     | boolean                                                                                    | :x:                | If true, invalid records will be filtered out                                                    |                                      |
@@ -125,6 +127,35 @@ const App: React.FC = () => {
   );
 };
 ```
+
+## Reading a public project without a token
+
+A public project lets anyone read its published content. Give the ID of the
+project in `projectId`, and no `token`:
+
+```js
+const { status, error, data } = useQuerySubscription({
+  query: `
+    query AppQuery {
+      allBlogPosts(first: 10) {
+        title
+      }
+    }`,
+  projectId: '12345',
+});
+```
+
+Without a token:
+
+- the subscription receives only the published version of the records;
+- `includeDrafts` and `contentLink` are not available: TypeScript refuses them
+  when `token` is absent or possibly undefined. At run time the server refuses
+  them, and the hook returns
+  the error in `error`.
+
+Every other subscription needs a `token`. TypeScript refuses options with no
+`token` and no `projectId`. At run time, with neither, the hook sends no request: it returns the
+status `closed` and an error with the code `SUBSCRIPTION_NOT_STARTED`.
 
 ## The `fetcher` option
 

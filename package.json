@@ -180,7 +180,7 @@
   },
   "dependencies": {
     "@datocms/content-link": "^0.3.20",
-    "datocms-listen": "^1.0.2",
+    "datocms-listen": "https://pkg.pr.new/datocms-listen@dd9b91a",
     "datocms-structured-text-generic-html-renderer": "^6.0.0",
     "datocms-structured-text-utils": "^6.0.1",
     "react-intersection-observer": "^9.4.3",

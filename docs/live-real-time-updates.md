@@ -19,6 +19,7 @@ Live updates are great both to get instant previews of your content while editin
 - [Connection status](#connection-status)
 - [Error object](#error-object)
 - [Example](#example)
+- [Reading a public project without a token](#reading-a-public-project-without-a-token)
 - [The `fetcher` option](#the-fetcher-option)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
@@ -114,26 +115,27 @@ Some points to know about the route:
 
 ## Initialization options
 
-| prop               | type                                                                                       | required                           | description                                                                                        | default                              |
-| ------------------ | ------------------------------------------------------------------------------------------ | ---------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| enabled            | boolean                                                                                    | :x:                                | Whether the subscription has to be performed or not                                                | true                                 |
-| query              | string \| [`TypedDocumentNode`](https://github.com/dotansimha/graphql-typed-document-node) | :white_check_mark:                 | The GraphQL query to subscribe                                                                     |                                      |
-| channelCreationUrl | string                                                                                     | unless `token` is set              | The URL of the [route of your server](#keep-the-api-token-on-your-server) that creates the channel |                                      |
-| token              | string                                                                                     | unless `channelCreationUrl` is set | DatoCMS API token to use, in place of `channelCreationUrl` (see below)                             |                                      |
-| variables          | Object                                                                                     | :x:                                | GraphQL variables for the query                                                                    |                                      |
-| includeDrafts      | boolean                                                                                    | :x:                                | If true, draft records will be returned                                                            |                                      |
-| excludeInvalid     | boolean                                                                                    | :x:                                | If true, invalid records will be filtered out                                                      |                                      |
-| environment        | string                                                                                     | :x:                                | The name of the DatoCMS environment where to perform the query (defaults to primary environment)   |                                      |
-| contentLink        | `'v1'`, `'vercel-v1'` or `undefined`                                                       | :x:                                | If true, embed metadata that enable Content Link                                                   |                                      |
-| baseEditingUrl     | string                                                                                     | :x:                                | The base URL of the DatoCMS project                                                                |                                      |
-| returnCacheTags    | boolean                                                                                    | :x:                                | If true, receive the Cache Tags associated with the query                                          |                                      |
-| initialData        | Object                                                                                     | :x:                                | The initial data to use on the first render                                                        |                                      |
-| reconnectionPeriod | number                                                                                     | :x:                                | In case of network errors, the period (in ms) to wait to reconnect                                 | 1000                                 |
-| fetcher            | a [fetch-like function](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API)        | :x:                                | The fetch function to use to perform the registration query                                        | window.fetch                         |
-| eventSourceClass   | an [EventSource-like](https://developer.mozilla.org/en-US/docs/Web/API/EventSource) class  | :x:                                | The EventSource class to use to open up the SSE connection                                         | window.EventSource                   |
-| baseUrl            | string                                                                                     | :x:                                | The base URL to use to perform the query                                                           | `https://graphql-listen.datocms.com` |
+| prop               | type                                                                                       | required                                          | description                                                                                        | default                              |
+| ------------------ | ------------------------------------------------------------------------------------------ | ------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| enabled            | boolean                                                                                    | :x:                                               | Whether the subscription has to be performed or not                                                | true                                 |
+| query              | string \| [`TypedDocumentNode`](https://github.com/dotansimha/graphql-typed-document-node) | :white_check_mark:                                | The GraphQL query to subscribe                                                                     |                                      |
+| channelCreationUrl | string                                                                                     | unless `token` or `projectId` is set              | The URL of the [route of your server](#keep-the-api-token-on-your-server) that creates the channel |                                      |
+| token              | string                                                                                     | unless `channelCreationUrl` or `projectId` is set | DatoCMS API token to use, in place of `channelCreationUrl` (see below)                             |                                      |
+| projectId          | string                                                                                     | unless `channelCreationUrl` or `token` is set     | ID of a public project, to [read it without a token](#reading-a-public-project-without-a-token)    |                                      |
+| variables          | Object                                                                                     | :x:                                               | GraphQL variables for the query                                                                    |                                      |
+| includeDrafts      | boolean                                                                                    | :x:                                               | If true, draft records will be returned                                                            |                                      |
+| excludeInvalid     | boolean                                                                                    | :x:                                               | If true, invalid records will be filtered out                                                      |                                      |
+| environment        | string                                                                                     | :x:                                               | The name of the DatoCMS environment where to perform the query (defaults to primary environment)   |                                      |
+| contentLink        | `'v1'`, `'vercel-v1'` or `undefined`                                                       | :x:                                               | If true, embed metadata that enable Content Link                                                   |                                      |
+| baseEditingUrl     | string                                                                                     | :x:                                               | The base URL of the DatoCMS project                                                                |                                      |
+| returnCacheTags    | boolean                                                                                    | :x:                                               | If true, receive the Cache Tags associated with the query                                          |                                      |
+| initialData        | Object                                                                                     | :x:                                               | The initial data to use on the first render                                                        |                                      |
+| reconnectionPeriod | number                                                                                     | :x:                                               | In case of network errors, the period (in ms) to wait to reconnect                                 | 1000                                 |
+| fetcher            | a [fetch-like function](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API)        | :x:                                               | The fetch function to use to perform the registration query                                        | window.fetch                         |
+| eventSourceClass   | an [EventSource-like](https://developer.mozilla.org/en-US/docs/Web/API/EventSource) class  | :x:                                               | The EventSource class to use to open up the SSE connection                                         | window.EventSource                   |
+| baseUrl            | string                                                                                     | :x:                                               | The base URL to use to perform the query                                                           | `https://graphql-listen.datocms.com` |
 
-With `channelCreationUrl`, the hook does not accept `baseUrl`, or the options that the route sets, such as `includeDrafts`, `environment` and `contentLink`.
+With `channelCreationUrl`, the hook does not accept `projectId`, `baseUrl`, or the options that the route sets, such as `includeDrafts`, `environment` and `contentLink`.
 
 `token` is for tests and for client-only apps: with no server, an app cannot keep a token secret.
 
@@ -155,7 +157,7 @@ The `status` property represents the state of the server-sent events connection.
 
 The hook itself gives two codes. With both, the `status` is `closed`:
 
-- `SUBSCRIPTION_NOT_STARTED`: the server refused the request that starts the subscription (a 3xx or 4xx status, but not 429), its response had no channel URL, or the options have no `channelCreationUrl` and no `token`.
+- `SUBSCRIPTION_NOT_STARTED`: the server refused the request that starts the subscription (a 3xx or 4xx status, but not 429), its response had no channel URL, or the options have no `channelCreationUrl`, no `token` and no `projectId`.
 - `SUBSCRIPTION_STOPPED`: the connection dropped, and the server refused the request to reconnect (a 3xx or 4xx status, but not 429). `data` keeps the last content received.
 
 A token or a query that is not valid does not refuse the request: the channel opens, and `error` contains the error that the channel sends, with the `code` `INVALID_QUERY`.
@@ -211,6 +213,19 @@ const App: React.FC = () => {
   );
 };
 ```
+
+## Reading a public project without a token
+
+A public project lets anyone read its published content. Give the ID of the project in `projectId`, with no `token` and no route:
+
+```js
+const { status, error, data } = useQuerySubscription({
+  query: "{ allBlogPosts { slug title } }",
+  projectId: "12345",
+});
+```
+
+Without a token, the subscription receives only published content, and `includeDrafts` and `contentLink` are not available. For drafts, [use a route of your server](#keep-the-api-token-on-your-server).
 
 ## The `fetcher` option
 

@@ -24,6 +24,8 @@ To perform the necessary API requests, this hook requires a [DatoCMS CMA Client]
 npm install --save react-datocms @datocms/cma-client-browser
 ```
 
+The hook sends the search requests from the browser, so visitors can read the API token of the client. Use a token only for this, with a role that has just the *Can perform Site Search API calls* permission: see [how to create it](https://www.datocms.com/docs/site-search/base-integration).
+
 ## Reference
 
 Import `useSiteSearch` from `react-datocms` and use it inside your components like this:
@@ -32,7 +34,7 @@ Import `useSiteSearch` from `react-datocms` and use it inside your components li
 import { useSiteSearch } from 'react-datocms';
 import { buildClient } from '@datocms/cma-client-browser';
 
-const client = buildClient({ apiToken: 'YOUR_API_TOKEN' });
+const client = buildClient({ apiToken: 'YOUR_SITE_SEARCH_API_TOKEN' });
 
 const { state, error, data } = useSiteSearch({
   client,
@@ -113,7 +115,7 @@ import ReactPaginate from 'react-paginate';
 import { useSiteSearch } from 'react-datocms';
 import { useState } from 'react';
 
-const client = buildClient({ apiToken: 'YOUR_API_TOKEN' });
+const client = buildClient({ apiToken: 'YOUR_SITE_SEARCH_API_TOKEN' });
 
 function App() {
   const [query, setQuery] = useState('');

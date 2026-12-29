@@ -5,6 +5,7 @@ import ReactPaginate from 'react-paginate';
 import './style.css';
 
 const client = buildClient({
+  // This is a client-only app, with no server that can keep the token
   apiToken: 'faeb9172e232a75339242faafb9e56de8c8f13b735f7090964',
 });
 

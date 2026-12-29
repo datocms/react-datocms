@@ -91,7 +91,7 @@ Visual Editing requires two steps:
 
 ### 1. Fetch content with stega encoding
 
-When fetching content from DatoCMS, enable stega encoding to embed editing metadata:
+When fetching content from DatoCMS on your server, enable stega encoding to embed editing metadata:
 
 ```js
 import { executeQuery } from '@datocms/cda-client';
@@ -106,7 +106,7 @@ const query = `
 `;
 
 const result = await executeQuery(query, {
-  token: 'YOUR_API_TOKEN',
+  token: process.env.DATOCMS_READONLY_API_TOKEN,
   environment: 'main',
   // Enable stega encoding
   contentLink: 'v1',
@@ -693,10 +693,10 @@ These utilities are useful when you need to:
 **Problem**: Overlays don't appear when clicking on content.
 
 **Solutions**:
-1. Verify stega encoding is enabled in your API calls:
+1. Verify stega encoding is enabled in the API calls of your server:
    ```js
    const result = await executeQuery(query, {
-     token: 'YOUR_API_TOKEN',
+     token: process.env.DATOCMS_READONLY_API_TOKEN,
      contentLink: 'v1',
      baseEditingUrl: 'https://your-project.admin.datocms.com',
    });

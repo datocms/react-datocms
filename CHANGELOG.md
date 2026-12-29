@@ -1,5 +1,32 @@
 # react-datocms
 
+## 8.2.0
+
+### Minor Changes
+
+- 7a6a9fd: Keep the API token on your server, with the `channelCreationUrl` option of `useQuerySubscription`
+  
+  Set `channelCreationUrl` to a route of your server that calls `createChannel()`
+  of `datocms-listen` with the API token, and give no `token`. See
+  [Keep the API token on your server](https://github.com/datocms/react-datocms/blob/master/docs/live-real-time-updates.md#keep-the-api-token-on-your-server).
+  
+  Subscriptions that use a `token` work as before.
+
+### Patch Changes
+
+- 7a6a9fd: Start and stop the subscription when only `enabled` changes
+  
+  A change of `enabled` had no effect until another option of
+  `useQuerySubscription` changed too.
+- 7a6a9fd: Report a subscription that the server refuses
+  
+  When the server refused the request that starts a subscription, the status
+  stayed `connecting` and `error` stayed empty. The status is now `closed`, and
+  `error` has the code `SUBSCRIPTION_NOT_STARTED`. When the server refuses a
+  reconnection, `error` has the code `SUBSCRIPTION_STOPPED`.
+- 7a6a9fd: Close the subscription of a component that unmounts before the connection opens
+- 7a6a9fd: Close the subscription on unmount also after a reconnection
+
 ## 8.1.3
 
 ### Patch Changes
